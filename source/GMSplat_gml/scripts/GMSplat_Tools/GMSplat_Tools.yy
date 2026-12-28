@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMSplat_Tools",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMSplat_Tools",
+  "parent":{"name":"GMSplat","path":"folders/GMSplat.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,0 +1,166 @@
+[gml_api]
+module GMSplat;
+
+// GMSplat: Gaussian splats in GameMaker, real places and things scanned with a camera and drawn as hundreds of thousands of soft
+// spots of colour. Reads .ply, compressed .ply, .splat and .spz.
+//
+// A cloud is a number (a handle): the splats of one scan. z goes up. Most games use the functions of the script GMSplat_Tools
+// (splat_load, splat_load_async, splat_save) and its SplatView, which draws a cloud. The functions here are the ones behind them,
+// and the simple ones.
+
+[global, bind = typed_gml]
+enum SplatError : int32
+{
+    Ok = 0,
+    InvalidHandle = -1,   // no such cloud (any more)
+    InvalidArgument = -2,
+    OutOfMemory = -3,
+    BufferTooSmall = -4,
+    InvalidData = -5,     // not a file of splats
+    DamagedData = -6,
+    NotPossible = -7,
+    Busy = -8,            // a sort is still running
+    TooLarge = -9         // more splats than the textures of this device can hold: splat_cloud_reduce helps
+}
+
+[global, bind = typed_gml]
+enum SplatFormat : int32
+{
+    Auto = 0,
+    Ply = 1,     // from training programs (Inria, Nerfstudio, Postshot...), and SuperSplat's compressed .ply
+    Splat = 2,   // 32 bytes for each splat
+    Spz = 3      // Niantic's: the smallest
+}
+
+// splat_cloud_get_info
+[global]
+class `[[SplatInfo]]` prototype Object
+{
+    [field] property count : real { get; set; }
+    [field] property format : real { get; set; }       // SplatFormat of the file it came from
+    [field] property degree : real { get; set; }       // of the spherical harmonics in the file. They are not kept: colours are the same from all sides
+    [field] property version : real { get; set; }      // goes up with every change
+    [field, type_hint = `real[]`]
+    property bounds : gmval { get; set; }              // [x1, y1, z1, x2, y2, z2] of all splats, also the lost ones far away
+    [field, type_hint = `real[]`]
+    property focus : gmval { get; set; }               // [x, y, z, radius]: the middle, and a ball with 90 of 100 splats in it: for cameras
+}
+
+// splat_cloud_raycast
+[global]
+class `[[SplatHit]]` prototype Object
+{
+    [field] property distance : real { get; set; }
+    [field] property x : real { get; set; }
+    [field] property y : real { get; set; }
+    [field] property z : real { get; set; }
+    [field] property colour : real { get; set; }       // of the splat there
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// General
+// ---------------------------------------------------------------------------------------------------------------------
+
+// "GMSplat 1.0.0"
+[global, bind = typed_gml]
+function splat_get_version() : string;
+
+// Always true, except on HTML5 for a moment when the game starts, in browsers that load the WebAssembly part late
+[global, bind = typed_gml]
+function splat_is_ready() : bool;
+
+// SplatError of the last call (Ok when it worked)
+[global, bind = typed_gml]
+function splat_last_error_code() : int32;
+
+// Message of the last call that failed ("" after a call that worked)
+[global, bind = typed_gml]
+function splat_last_error() : string;
+
+// How many clouds are open: to find those that were never destroyed
+[global, bind = typed_gml]
+function splat_get_cloud_count() : int32;
+
+// Destroys all clouds, and waits for work in the background. Also runs by itself when the game ends
+[global, finish_fn, bind = typed_gml]
+function splat_shutdown() : unit;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Clouds (splat_load, splat_load_async, splat_load_buffer, splat_save and SplatView are in GMSplat_Tools)
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+function splat_cloud_exists(cloud : real) : bool;
+
+[global, bind = typed_gml]
+function splat_cloud_destroy(cloud : real) : int32;
+
+// A second cloud with the same splats. Returns it, or a negative SplatError
+[global, bind = typed_gml]
+function splat_cloud_copy(cloud : real) : real;
+
+[global, bind = typed_gml, type_hint = `SplatInfo?`]
+function splat_cloud_get_info(cloud : real) : gmval;
+
+[global, bind = typed_gml]
+function splat_cloud_get_size(cloud : real) : real;
+
+// Moves, turns, mirrors and scales the splats themselves, with a matrix of matrix_build. The scale must be the same on all axes
+[global, bind = typed_gml]
+function splat_cloud_transform(cloud : real, [type_hint = `real[]`] matrix : gmval) : int32;
+
+// These keep a part of the splats, and return how many went (or a negative SplatError). inside: true = keep what is inside, false = what is outside
+[global, bind = typed_gml]
+function splat_cloud_crop_box(cloud : real, x1 : real, y1 : real, z1 : real, x2 : real, y2 : real, z2 : real, inside : bool) : real;
+[global, bind = typed_gml]
+function splat_cloud_crop_ball(cloud : real, x : real, y : real, z : real, radius : real, inside : bool) : real;
+// alpha: 0 to 1. Splats fainter than this go
+[global, bind = typed_gml]
+function splat_cloud_remove_faint(cloud : real, alpha : real) : real;
+// Keeps at most this many: those that add most to the picture. For phones and browsers
+[global, bind = typed_gml]
+function splat_cloud_reduce(cloud : real, count : real) : real;
+
+// Puts the splats of another cloud into this one, so that they are sorted together
+[global, bind = typed_gml]
+function splat_cloud_append(cloud : real, second : real) : int32;
+
+// Where a ray meets the scan, or undefined: to stand on it, click on it, or hide things behind it. solid: 0 to 1, how much of the light must be
+// stopped there (0.5 is good). The first ray after a change is slow, the others are fast
+[global, bind = typed_gml, type_hint = `SplatHit?`]
+function splat_cloud_raycast(cloud : real, x : real, y : real, z : real, dx : real, dy : real, dz : real, distance : real, solid : real) : gmval;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// For GMSplat_Tools
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+function __splat_cloud_load([type_hint = buffer] buffer : gmval, offset : real, size : real, format : real) : real;
+// callback(cloud or a negative SplatError, message)
+[global, bind = typed_gml]
+function __splat_cloud_load_async([type_hint = buffer] buffer : gmval, offset : real, size : real, format : real, callback : func) : int32;
+
+// Prepares a file and returns its size in bytes. __splat_held_read copies it and forgets it
+[global, bind = typed_gml]
+function __splat_hold_file(cloud : real, format : real, level : real) : real;
+[global, bind = typed_gml]
+function __splat_held_read([type_hint = buffer] destination : gmval, offset : real) : int32;
+
+// [width, height, low x, low y, low z, size x, size y, size z, smallest scale, range of the scales], [] when it is too large
+[global, bind = typed_gml, type_hint = `real[]`]
+function __splat_texture_info(cloud : real, most : real) : gmval;
+[global, bind = typed_gml]
+function __splat_texture_write(cloud : real, width : real, height : real, [type_hint = buffer] destination : gmval) : int32;
+
+// A sorter belongs to one SplatView. view: 4 numbers of the depth, 16 of world * view * projection, the margin, and 1 to leave out what is not seen
+[global, bind = typed_gml]
+function __splat_sort_start(sorter : real, cloud : real, [type_hint = `real[]`] view : gmval) : real;
+// How many splats are visible, -1 = still sorting, -2 = there is nothing new. Writes their numbers, 4 bytes for each
+[global, bind = typed_gml]
+function __splat_sort_take(sorter : real, wait : bool, [type_hint = buffer] destination : gmval) : real;
+[global, bind = typed_gml]
+function __splat_sort_free(sorter : real) : unit;
+
+// Direct3D: gives the pixel shader's textures to the vertex shader too, which GameMaker does not. Nothing on other platforms
+[global, bind = typed_gml]
+function __splat_share_textures(context : real, slots : real) : int32;

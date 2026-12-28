@@ -1,0 +1,6 @@
+cactus.spz and cactus_small.spz: a real cactus, made from 427 photos
+
+By 3D SCAN STUDIO iris (steam studio, L'espace Vision Co., Ltd.), https://www.steam-studio.jp
+Page: https://note.com/steam_studio/n/ne9736d94f162
+Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+Their files cactus_splat3_30kSteps_719k and _142k .compressed.ply, saved as .spz by GMSplat.

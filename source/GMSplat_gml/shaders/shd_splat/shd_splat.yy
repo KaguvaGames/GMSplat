@@ -1,0 +1,9 @@
+{
+  "$GMShader":"",
+  "%Name":"shd_splat",
+  "name":"shd_splat",
+  "parent":{"name":"Shaders","path":"folders/Demo/Shaders.yy",},
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}
