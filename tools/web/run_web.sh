@@ -9,18 +9,17 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="${1:-$LOCALAPPDATA/Temp/gmx_gmsplat_web}"
 WIN_WORK="$(cygpath -w "$WORK")"
 PC_WORK="${GM_WIN_WORK:-C:\\gmwork}"; PC_WORK_FWD="${PC_WORK//\\//}"   # work folder on the ON machine (C:\gmwork unless GM_WIN_WORK is set)
-# build_html5.ps1 and serve.py come from a GameNetworkingSockets checkout beside this repo ($ROOT/../GameNetworkingSockets).
 mkdir -p "$WORK"
 if [ -z "${NOBUILD:-}" ]; then
 echo "== build"
-powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$ROOT/../GameNetworkingSockets/tools/html5_check/build_html5.ps1")" \
+powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$ROOT/tools/web/build_html5.ps1")" \
     -Project "$(cygpath -w "$ROOT/source/GMSplat_gml/GMSplat.yyp")" -Out "$WIN_WORK"
 [ -f "$WORK/out/game.zip" ] || { echo "BUILD FAILED"; grep -iE "error" "$WORK/build.log" | head -20; exit 1; }
 [ -n "${BUILDONLY:-}" ] && { rm -rf "$WORK/site"; mkdir -p "$WORK/site"; cd "$WORK/site" && unzip -q ../out/game.zip; exit; }
 rm -rf "$WORK/site"; mkdir -p "$WORK/site"; (cd "$WORK/site" && unzip -q ../out/game.zip)
 fi
 PORT=$((20000 + RANDOM % 20000))
-python "$ROOT/../GameNetworkingSockets/tools/html5_check/serve.py" "$WORK/site" $PORT > "$WORK/serve.log" 2>&1 &
+python "$ROOT/tools/web/serve.py" "$WORK/site" $PORT > "$WORK/serve.log" 2>&1 &
 SERVER=$!
 sleep 1
 RUN="$WORK/run_$(date +%H%M%S)"; mkdir -p "$RUN"
