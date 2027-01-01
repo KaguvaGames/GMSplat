@@ -1,10 +1,12 @@
 // The demo's pages: the cactus, and the self-test
 
-/// _film: 0 = the player flies, otherwise this many seconds of a planned flight
-function DemoScanPage(_film = 0) constructor
+/// _film: 0 = the player flies, otherwise a planned flight. _take: "wave", "spines" or "marbles": only that part of it, for a film
+function DemoScanPage(_film = 0, _take = "") constructor
 {
     title = "";
     film = _film;
+    take = _take;
+    most = _take == "marbles" ? 150 : 40; // marbles
     time = 0;
     view = undefined;
     balls = [];
@@ -68,7 +70,7 @@ function DemoScanPage(_film = 0) constructor
     static drop = function(_x, _y, _z, _vx = 0, _vy = 0, _vz = 0)
     {
         static _colors = [ #ff5a4d, #ffc23d, #4dc3ff, #7ee081, #f2f2f2, #c58bff];
-        if (array_length(balls) >= 40) array_delete(balls, 0, 1);
+        if (array_length(balls) >= most) array_delete(balls, 0, 1);
         var _n = dropped++;
         array_push(balls, { x: _x, y: _y, z: _z, vx: _vx, vy: _vy, vz: _vz, r: 0.055 + 0.012 * (_n * 3 mod 4), color: _colors[_n mod 6], asleep: false, since: 0, ox: _x, oy: _y, oz: _z });
     };
@@ -188,10 +190,49 @@ function DemoScanPage(_film = 0) constructor
             ez = lerp(1.5, 1.85, _near);
             yaw = _a + 180;
             pitch = darctan2(_tz - ez, _far);
-            if (time > 4.5 && time < 20 && _was != _now) drop(((_now * 37) mod 40) / 40 - 0.5, ((_now * 53) mod 40) / 40 - 0.5, 3 + (_now mod 3) * 0.2);
+            if (take == "" && time > 4.5 && time < 20 && _was != _now) drop(((_now * 37) mod 40) / 40 - 0.5, ((_now * 53) mod 40) / 40 - 0.5, 3 + (_now mod 3) * 0.2);
         }
+        if (take != "") film_take(_was != _now);
         if (film == 0) control(_seconds);
         move_balls(_seconds);
+    };
+    /// Parts of the film
+    static film_take = function(_tick)
+    {
+        var _a = 0, _far = 3, _tz = 1, _go = smooth(time / 9);
+        switch (take)
+        {
+            case "wave":
+                if (time < 0.05) wave = 1.0;
+                _a = -112 + time * 7;
+                _far = lerp(3.2, 4.2, _go);
+                ez = lerp(1.35, 2.3, _go);
+                _tz = lerp(0.95, 0.80, _go);
+                break;
+            case "spines":
+                wave = 9;
+                _a = -140 + time * 10;
+                _far = lerp(0.86, 0.60, smooth(time / 7));
+                ez = lerp(1.25, 1.92, _go);
+                _tz = lerp(1.30, 1.62, _go);
+                break;
+            case "marbles":
+                wave = 9;
+                _a = -75 - time * 6;
+                _far = lerp(2.5, 2.0, _go);
+                ez = lerp(2.5, 2.15, _go);
+                _tz = lerp(1.25, 1.15, _go);
+                repeat (floor(time * 17) - floor((time - 1 / 60) * 17))
+                {
+                    if (time > 8) break;
+                    drop((demo_dice(dropped) - 0.5) * 1.1, (demo_dice(dropped + 500) - 0.5) * 1.1, 3.1 + 0.5 * demo_dice(dropped + 900), 0, 0, -1.5);
+                }
+                break;
+        }
+        ex = dcos(_a) * _far;
+        ey = dsin(_a) * _far;
+        yaw = _a + 180;
+        pitch = darctan2(_tz - ez, _far);
     };
     static control = function(_seconds)
     {
@@ -236,7 +277,7 @@ function DemoScanPage(_film = 0) constructor
         gpu_push_state();
         var _old = [matrix_get(matrix_view), matrix_get(matrix_projection)], _w = surface_get_width(application_surface), _h = surface_get_height(application_surface);
         camera_set_view_mat(_camera, matrix_build_lookat(ex, ey, ez, ex + dcos(yaw) * dcos(pitch), ey + dsin(yaw) * dcos(pitch), ez + dsin(pitch), 0, 0, 1));
-        camera_set_proj_mat(_camera, matrix_build_projection_perspective_fov(-45, -_w / _h, 0.02, 200));
+        camera_set_proj_mat(_camera, matrix_build_projection_perspective_fov(-45, _w / _h, 0.02, 200));
         camera_apply(_camera);
         gpu_set_ztestenable(true);
         gpu_set_zwriteenable(true);

@@ -25,7 +25,7 @@
 | HTML5 | `tools/web/build_wasm.sh`, `tools/web/run_web.sh` |
 | The C++ alone | `tests/run.sh [files to read]`, `SAN=1` with sanitizers |
 
-`tools/gen_demo_yy.py` writes the demo's resource files. `sp_show.ps1` and `sp_show_mac.sh` make the pictures of the film (`GMSPLAT_SHOW=1`), or one from each place in `GMSPLAT_LOOK="x,y,z,yaw,pitch;..."`.
+`tools/gen_demo_yy.py` writes the demo's resource files. `sp_show.ps1` and `sp_show_mac.sh` make the pictures of a scene (`GMSPLAT_SHOW=cubes`, `slices`, `flight`, `dance`, `fur`, `scan`, `spines`, `marbles` or `wave`; `GMSPLAT_SECONDS`, `GMSPLAT_STILLS`), or of the scan from each place in `GMSPLAT_LOOK="x,y,z,yaw,pitch;..."`. The scenes are in `scr_sp_cut`, `scr_sp_flight`, `scr_sp_dance` and `scr_sp_fur`; `scr_sp_stage` has their camera, shadows, mirror floor and glow. The films use more splats and scans than the live pages; `demo_light()` says where the pages use fewest (phones, browsers, Intel graphics). Each `SplatView` sorts and sends its order again when it or the camera moves, so many of them cost more than many splats.
 
 ## Traps
 

@@ -10,10 +10,10 @@ from demo_templates import *
 EV = {"Create_0": (0, 0), "Step_0": (0, 3), "Draw_0": (0, 8), "Draw_64": (64, 8), "Draw_75": (75, 8), "CleanUp_0": (0, 12), "Other_72": (72, 7)}
 d = os.path.join(G, 'objects', 'obj_sp_app')
 write(os.path.join(d, 'obj_sp_app.yy'), object_yy('obj_sp_app', [EV[f[:-4]] for f in sorted(os.listdir(d)) if f.endswith('.gml')], None))
-SCRIPTS = ["scr_sp_demo", "scr_sp_pages", "scr_sp_tests"]
+SCRIPTS = ["scr_sp_demo", "scr_sp_pages", "scr_sp_stage", "scr_sp_cut", "scr_sp_flight", "scr_sp_dance", "scr_sp_fur", "scr_sp_tests"]
 for s in SCRIPTS:
     write(os.path.join(G, 'scripts', s, s + '.yy'), script_yy(s))
-SHADERS = ["shd_splat", "shd_sp_ball", "shd_sp_room"]
+SHADERS = ["shd_splat", "shd_sp_ball", "shd_sp_room", "shd_sp_world", "shd_sp_solid", "shd_sp_flat", "shd_sp_soft", "shd_sp_post"]
 for s in SHADERS:
     write(os.path.join(G, 'shaders', s, s + '.yy'), shader_yy(s))
 write(os.path.join(G, 'rooms', 'rm_sp_demo', 'rm_sp_demo.yy'), room_yy('rm_sp_demo', ['obj_sp_app']))

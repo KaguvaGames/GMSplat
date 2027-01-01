@@ -11,16 +11,21 @@ if (os_browser != browser_not_a_browser && (page_w != browser_width || page_h !=
 if (!splat_is_ready()) exit; // browsers: for a moment after the start
 if (show)
 {
-    var _look = environment_get_variable("GMSPLAT_LOOK"); // x,y,z,yaw,pitch;... : one picture from each place
-    if (_look != "" && page.view != undefined)
+    var _look = environment_get_variable("GMSPLAT_LOOK"); // for the page "scan", x,y,z,yaw,pitch;... : one picture from each place
+    if (_look != "")
     {
-        var _list = string_split(_look, ";"), _n = frames div 2;
-        if (_n >= array_length(_list))
+        if (page.view == undefined)
+        {
+            page.step(1 / 60);
+            exit;
+        }
+        var _list = string_split(_look, ";");
+        if (frames >= array_length(_list))
         {
             game_end();
             exit;
         }
-        var _p = string_split(_list[_n], ",");
+        var _p = string_split(_list[frames], ",");
         page.ex = real(_p[0]);
         page.ey = real(_p[1]);
         page.ez = real(_p[2]);
@@ -31,8 +36,8 @@ if (show)
         exit;
     }
     page.step(1 / 60);
-    if (page.view != undefined) frames++;
-    if (frames > 1500) game_end();
+    if (page.time > 0) frames++;
+    if (frames > show_seconds * 60) game_end();
     exit;
 }
 if (page != undefined) page.step(min(delta_time / 1000000, 0.1));
@@ -53,7 +58,8 @@ if (turn < 0)
     exit;
 }
 var _name = order[turn];
-if ((_name == "tests" && !global.sp_state.done) || (_name == "scan" && global.sp_scan != -2 && (page.view == undefined || page.time < 9) && current_time - page.opened < 40000)) // simulators without a graphics card are very slow
+var _scene = page != undefined && variable_struct_exists(page, "stage");
+if ((_name == "tests" && !global.sp_state.done) || (_scene && global.sp_scan != -2 && page.time < 4 && current_time - page.opened < 40000) || (_name == "scan" && global.sp_scan != -2 && (page.view == undefined || page.time < 9) && current_time - page.opened < 40000)) // simulators without a graphics card are very slow
 {
     frames = 0;
     exit;
@@ -61,7 +67,7 @@ if ((_name == "tests" && !global.sp_state.done) || (_name == "scan" && global.sp
 if (frames == 10) shot = _name;
 if (frames < (os_browser == browser_not_a_browser ? 13 : 60)) exit; // in a browser the picture is taken from outside, a little later
 frames = 0;
-if (_name == "scan" && array_length(page.speed) > 0)
+if ((_name == "scan" || _scene) && array_length(page.speed) > 0)
 {
     array_sort(page.speed, true);
     var _n = array_length(page.speed), _info = os_get_info(), _card = "";
@@ -70,7 +76,7 @@ if (_name == "scan" && array_length(page.speed) > 0)
         _card = _info[? "video_adapter_description"] ?? (_info[? "gl_renderer_string"] ?? "");
         ds_map_destroy(_info);
     }
-    sp_log($"  speed: {_n} pictures of {splat_cloud_get_size(page.cloud)} splats, middle {page.speed[_n div 2]} ms, slowest of 20: {page.speed[floor(_n * 0.95)]} ms, {surface_get_width(application_surface)} x {surface_get_height(application_surface)}, {_card}");
+    sp_log($"  speed: {_name}, {_n} pictures{_scene ? "" : $" of {splat_cloud_get_size(page.cloud)} splats"}, middle {page.speed[_n div 2]} ms, slowest of 20: {page.speed[floor(_n * 0.95)]} ms, {surface_get_width(application_surface)} x {surface_get_height(application_surface)}, {_card}");
 }
 turn++;
 if (turn < array_length(order))

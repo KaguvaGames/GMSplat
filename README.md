@@ -70,7 +70,7 @@ The graphics card does most of the work, and large splats near the camera cost m
 
 ## Results of the tests
 
-The demo tests itself: every function, wrong input, damaged files, loading in the background, and the colours of drawn pixels compared with the formula.
+The demo tests itself: every function, wrong input, damaged files, loading in the background, and the colours of drawn pixels compared with the formula. Windows, Linux and HTML5 ran again on 2027-01-01, with the newest pages.
 
 | Platform | Checks passed | Failed | Where |
 |---|---:|---:|---|
@@ -119,7 +119,7 @@ We found no GameMaker extension that draws Gaussian splats, in web searches of D
 
 ## Demo
 
-[source/GMSplat_gml/GMSplat.yyp](source/GMSplat_gml/GMSplat.yyp): a real cactus, made from 427 photos, and marbles that bounce on it.
+[source/GMSplat_gml/GMSplat.yyp](source/GMSplat_gml/GMSplat.yyp): a real cactus, made from 427 photos, and marbles that bounce on it. More pages: a plane that flies between cacti ten metres high, the scan cut into cubes and slices, many dancers made of one scan, and a furry creature whose fur is splats made in code.
 
 | | |
 |---|---|

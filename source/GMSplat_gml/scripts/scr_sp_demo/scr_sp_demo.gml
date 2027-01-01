@@ -78,6 +78,23 @@ function demo_bytes(_n)
 
 /// The cactus: the large scan on computers, the small one on phones and in browsers
 function demo_small() { return os_browser != browser_not_a_browser || os_type == os_android || os_type == os_ios; }
+/// The big scenes use fewer splats on phones, in browsers and on graphics chips built into the processor (Intel, except Arc)
+function demo_light()
+{
+    static _weak = undefined;
+    if (_weak == undefined)
+    {
+        _weak = false;
+        var _info = os_type == os_windows && !demo_small() ? os_get_info() : -1;
+        if (_info >= 0)
+        {
+            var _card = string_lower(string(_info[? "video_adapter_description"] ?? ""));
+            _weak = string_pos("intel", _card) > 0 && string_pos("arc", _card) == 0;
+            ds_map_destroy(_info);
+        }
+    }
+    return _weak || demo_small();
+}
 function demo_scan_count() { return demo_small() ? DEMO_SMALL : DEMO_LARGE; }
 #macro DEMO_LARGE 695779
 #macro DEMO_SMALL 139410
